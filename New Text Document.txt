@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENGLISH GAME – UNIT 8: TOURISM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            overflow: hidden;
+            background-color: #f0f8ff;
+            user-select: none;
+        }
+
+        h1, h2, h3, .font-fredoka {
+            font-family: 'Fredoka One', cursive;
+        }
+
+        /* Background Scenery */
+        .scenery {
+            background: linear-gradient(to bottom, #87CEEB 0%, #87CEEB 45%, #7CFC00 45%, #32CD32 100%);
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -2;
+        }
+        
+        .clouds {
+            position: absolute;
+            top: 10%;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            opacity: 0.8;
+            font-size: 3rem;
+            animation: float 20s linear infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateX(-10%); }
+            50% { transform: translateX(10%); }
+            100% { transform: translateX(-10%); }
+        }
+
+        .road {
+            position: absolute;
+            top: 55%;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            background: #A9A9A9;
+            border-top: 5px solid #808080;
+            border-bottom: 5px solid #808080;
+            z-index: -1;
+            display: flex;
+            align-items: center;
+        }
+
+        .road-line {
+            width: 100%;
+            height: 4px;
+            background: repeating-linear-gradient(to right, white 0, white 20px, transparent 20px, transparent 40px);
+        }
+
+        .trees {
+            position: absolute;
+            top: 45%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 5%;
+            font-size: 4rem;
+            z-index: -1;
+        }
+
+        /* Tug of War Elements */
+        .arena {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            margin-top: 5vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .goal-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 10px;
+            border-left: 4px dashed;
+            z-index: 0;
+        }
+
+        .goal-left { left: 20%; border-color: #EF4444; }
+        .goal-right { right: 20%; border-color: #3B82F6; }
+
+        .tug-group {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            width: 120%;
+            left: -10%;
+            z-index: 10;
+        }
+
+        .rope {
+            width: 100%;
+            height: 12px;
+            background: repeating-linear-gradient(45deg, #8B4513, #8B4513 10px, #A0522D 10px, #A0522D 20px);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .center-mark {
+            width: 24px;
+            height: 40px;
+            background-color: #FFD700;
+            border: 3px solid #B8860B;
+            border-radius: 4px;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px rgba(255,215,0,0.8);
+        }
+
+        /* TEAM MEMBERS CSS */
+        .team-members {
+            position: absolute;
+            top: -65px;
+            display: flex;
+            width: 42%;
+            justify-content: space-between;
+        }
+
+        .team1-members { left: 2%; transform: scaleX(-1); }
+        .team2-members { right: 2%; }
+
+        .character {
+            font-size: 4rem;
+            filter: drop-shadow(0 8px 4px rgba(0,0,0,0.3));
+            user-select: none;
+        }
+
+        .team-flag {
+            position: absolute;
+            top: -110px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 8px;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            white-space: nowrap;
+        }
+        .flag1 { left: 23%; background: #EF4444; transform: translateX(-50%); }
+        .flag2 { right: 23%; background: #3B82F6; transform: translateX(50%); }
+
+        /* Custom UI */
+        .btn-option {
+            transition: all 0.2s;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+        }
+        .btn-option:active:not(:disabled) {
+            transform: translateY(6px);
+            box-shadow: 0 0 0 rgba(0,0,0,0.2);
+        }
+        .btn-option:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: translateY(6px);
+            box-shadow: 0 0 0 rgba(0,0,0,0.2);
+        }
+
+        #confetti {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="text-gray-800 h-screen w-screen flex flex-col">
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="absolute inset-0 bg-white z-50 flex flex-col items-center justify-center p-6 bg-cover bg-center" style="background-image: radial-gradient(circle, #ffffff, #e0f2fe);">
+        <div class="bg-white/90 p-8 rounded-3xl shadow-2xl border-4 border-blue-400 text-center max-w-2xl w-full animate-[bounce_1s_ease-in-out_infinite] style='animation-iteration-count: 1;'">
+            <h1 class="text-5xl text-blue-600 mb-2 drop-shadow-md">ENGLISH GAME</h1>
+            <h2 class="text-3xl text-orange-500 mb-6 drop-shadow-sm">UNIT 8: TOURISM</h2>
+            <p class="text-lg font-bold text-gray-600 mb-8 bg-gray-100 py-2 rounded-full">👨‍🏫 GIÁO VIÊN: PHAN THANH TAN</p>
+            
+            <div class="grid grid-cols-2 gap-6 mb-8">
+                <div>
+                    <label class="block text-left font-bold text-red-500 mb-2">Team 1 Name (Red):</label>
+                    <input type="text" id="t1-input" class="w-full border-2 border-red-300 rounded-xl p-3 text-lg focus:outline-none focus:border-red-500" placeholder="Enter Team 1...">
+                </div>
+                <div>
+                    <label class="block text-left font-bold text-blue-500 mb-2">Team 2 Name (Blue):</label>
+                    <input type="text" id="t2-input" class="w-full border-2 border-blue-300 rounded-xl p-3 text-lg focus:outline-none focus:border-blue-500" placeholder="Enter Team 2...">
+                </div>
+            </div>
+
+            <div class="mb-8">
+                <label class="block font-bold text-gray-700 mb-3 text-lg">Chọn lớp:</label>
+                <div class="flex justify-center gap-6 text-xl">
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-blue-500 transition"><input type="radio" name="class" value="9A5" checked class="w-5 h-5"> 9A5</label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-blue-500 transition"><input type="radio" name="class" value="9A6" class="w-5 h-5"> 9A6</label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-blue-500 transition"><input type="radio" name="class" value="9A7" class="w-5 h-5"> 9A7</label>
+                    <label class="flex items-center gap-2 cursor-pointer hover:text-blue-500 transition"><input type="radio" name="class" value="9A8" class="w-5 h-5"> 9A8</label>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="font-fredoka text-3xl bg-gradient-to-r from-green-400 to-green-600 text-white py-4 px-12 rounded-full shadow-lg hover:shadow-2xl hover:scale-105 transition-all">
+                START GAME <i class="fas fa-play ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="hidden flex-col h-full relative">
+        <!-- Scenery -->
+        <div class="scenery"></div>
+        <div class="clouds">☁️ ☁️ ☁️ ☁️ ☁️</div>
+        <div class="trees">🌳 🌲 🌳 🌲</div>
+        <div class="road"><div class="road-line"></div></div>
+
+        <!-- Header Scoreboard -->
+        <div class="w-full bg-white/80 backdrop-blur-sm shadow-md py-3 px-8 flex justify-between items-center z-20">
+            <div class="text-2xl font-bold text-red-600 bg-red-100 px-6 py-2 rounded-full border-2 border-red-300 flex items-center gap-3">
+                <span id="score-t1">0</span> 
+                <span id="name-t1" class="uppercase">TEAM 1</span>
+            </div>
+            
+            <div class="text-center">
+                <div id="class-display" class="font-fredoka text-xl text-gray-500 mb-1">Class</div>
+                <div class="font-fredoka text-3xl text-purple-600 bg-purple-100 px-6 py-1 rounded-full border-2 border-purple-300">
+                    QUESTION <span id="q-counter">1</span>/10
+                </div>
+            </div>
+
+            <div class="text-2xl font-bold text-blue-600 bg-blue-100 px-6 py-2 rounded-full border-2 border-blue-300 flex items-center gap-3">
+                <span id="name-t2" class="uppercase">TEAM 2</span>
+                <span id="score-t2">0</span>
+            </div>
+        </div>
+
+        <!-- Tug of War Arena -->
+        <div class="arena">
+            <div class="goal-line goal-left"></div>
+            <div class="goal-line goal-right"></div>
+            
+            <div class="tug-group" id="tug-group">
+                <div class="rope">
+                    <div class="center-mark"></div>
+                </div>
+                <!-- Team 1 -->
+                <div class="team-flag flag1" id="flag-t1">Team 1</div>
+                <div class="team-members team1-members">
+                    <div class="character">🔴🏃‍♂️</div>
+                    <div class="character">🔴🏃‍♀️</div>
+                    <div class="character">🔴🏃‍♂️</div>
+                    <div class="character">🔴🏃‍♀️</div>
+                </div>
+                <!-- Team 2 -->
+                <div class="team-flag flag2" id="flag-t2">Team 2</div>
+                <div class="team-members team2-members">
+                    <div class="character">🏃‍♂️🔵</div>
+                    <div class="character">🏃‍♀️🔵</div>
+                    <div class="character">🏃‍♂️🔵</div>
+                    <div class="character">🏃‍♀️🔵</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls & Questions Panel -->
+        <div class="absolute bottom-0 w-full bg-white shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.1)] rounded-t-3xl z-20 flex flex-col p-4 border-t-8 border-yellow-400 h-[40vh]">
+            
+            <!-- Question Box -->
+            <div class="w-full text-center mb-4">
+                <h2 id="question-text" class="text-3xl font-bold text-gray-800 bg-yellow-100 py-3 px-6 rounded-2xl inline-block border-2 border-yellow-300 shadow-sm max-w-4xl mx-auto">
+                    Loading question...
+                </h2>
+            </div>
+
+            <!-- Interaction Area -->
+            <div class="flex justify-between flex-1 gap-6">
+                <!-- Team 1 Controls -->
+                <div class="w-1/3 bg-red-50 rounded-2xl p-4 border-2 border-red-200 flex flex-col relative">
+                    <h3 class="text-center font-bold text-red-600 mb-2 text-xl" id="ctrl-name-t1">TEAM 1</h3>
+                    <div id="t1-feedback" class="absolute inset-0 bg-white/90 rounded-2xl hidden flex-col items-center justify-center z-10">
+                        <span id="t1-feedback-icon" class="text-6xl mb-2"></span>
+                        <span id="t1-feedback-text" class="font-fredoka text-2xl"></span>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3 flex-1">
+                        <button onclick="selectAnswer(1, 0)" class="btn-option bg-red-500 text-white font-bold text-xl rounded-xl p-2 hover:bg-red-600" id="t1-opt-0">A</button>
+                        <button onclick="selectAnswer(1, 1)" class="btn-option bg-red-500 text-white font-bold text-xl rounded-xl p-2 hover:bg-red-600" id="t1-opt-1">B</button>
+                        <button onclick="selectAnswer(1, 2)" class="btn-option bg-red-500 text-white font-bold text-xl rounded-xl p-2 hover:bg-red-600" id="t1-opt-2">C</button>
+                        <button onclick="selectAnswer(1, 3)" class="btn-option bg-red-500 text-white font-bold text-xl rounded-xl p-2 hover:bg-red-600" id="t1-opt-3">D</button>
+                    </div>
+                </div>
+
+                <!-- Center Timer/Status -->
+                <div class="w-1/3 flex flex-col items-center justify-center">
+                    <div id="game-status" class="text-2xl font-bold text-gray-500 text-center">
+                        Waiting for both teams...
+                    </div>
+                </div>
+
+                <!-- Team 2 Controls -->
+                <div class="w-1/3 bg-blue-50 rounded-2xl p-4 border-2 border-blue-200 flex flex-col relative">
+                    <h3 class="text-center font-bold text-blue-600 mb-2 text-xl" id="ctrl-name-t2">TEAM 2</h3>
+                    <div id="t2-feedback" class="absolute inset-0 bg-white/90 rounded-2xl hidden flex-col items-center justify-center z-10">
+                        <span id="t2-feedback-icon" class="text-6xl mb-2"></span>
+                        <span id="t2-feedback-text" class="font-fredoka text-2xl"></span>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3 flex-1">
+                        <button onclick="selectAnswer(2, 0)" class="btn-option bg-blue-500 text-white font-bold text-xl rounded-xl p-2 hover:bg-blue-600" id="t2-opt-0">A</button>
+                        <button onclick="selectAnswer(2, 1)" class="btn-option bg-blue-500 text-white font-bold text-xl rounded-xl p-2 hover:bg-blue-600" id="t2-opt-1">B</button>
+                        <button onclick="selectAnswer(2, 2)" class="btn-option bg-blue-500 text-white font-bold text-xl rounded-xl p-2 hover:bg-blue-600" id="t2-opt-2">C</button>
+                        <button onclick="selectAnswer(2, 3)" class="btn-option bg-blue-500 text-white font-bold text-xl rounded-xl p-2 hover:bg-blue-600" id="t2-opt-3">D</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="end-screen" class="hidden absolute inset-0 bg-black/80 z-[100] flex flex-col items-center justify-center p-6 text-white">
+        <canvas id="confetti"></canvas>
+        <div class="bg-white text-center p-10 rounded-3xl shadow-2xl border-8 border-yellow-400 z-10 max-w-2xl w-full">
+            <h1 class="text-6xl text-yellow-500 mb-2 font-fredoka drop-shadow-md">GAME OVER</h1>
+            <h2 id="winner-text" class="text-4xl text-green-600 mb-8 font-bold">WINNER: TEAM 1</h2>
+            
+            <div class="flex justify-around items-center mb-8 bg-gray-100 p-6 rounded-2xl">
+                <div class="text-center">
+                    <div id="final-name-t1" class="text-2xl font-bold text-red-500 mb-2">Team 1</div>
+                    <div id="final-score-t1" class="text-5xl font-fredoka text-red-600">0</div>
+                </div>
+                <div class="text-4xl text-gray-400 font-bold">VS</div>
+                <div class="text-center">
+                    <div id="final-name-t2" class="text-2xl font-bold text-blue-500 mb-2">Team 2</div>
+                    <div id="final-score-t2" class="text-5xl font-fredoka text-blue-600">0</div>
+                </div>
+            </div>
+
+            <button onclick="location.reload()" class="font-fredoka text-2xl bg-gradient-to-r from-blue-500 to-purple-600 text-white py-4 px-10 rounded-full shadow-lg hover:scale-110 transition-transform">
+                <i class="fas fa-redo mr-2"></i> PLAY AGAIN
+            </button>
+        </div>
+    </div>
+
+    <!-- AUDIO ENGINE (Web Audio API - No external assets needed, 100% reliable) -->
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let bgmInterval;
+
+        function playTone(freq, type, duration, vol = 0.1) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playCorrectSound() {
+            playTone(600, 'sine', 0.1, 0.2);
+            setTimeout(() => playTone(800, 'sine', 0.2, 0.2), 100);
+        }
+
+        function playWrongSound() {
+            playTone(250, 'sawtooth', 0.3, 0.2);
+            setTimeout(() => playTone(200, 'sawtooth', 0.4, 0.2), 150);
+        }
+
+        function playWinSound() {
+            const notes = [400, 500, 600, 800, 1000];
+            notes.forEach((f, i) => {
+                setTimeout(() => playTone(f, 'square', 0.2, 0.15), i * 150);
+            });
+            setTimeout(() => playTone(1200, 'sine', 0.8, 0.2), notes.length * 150);
+        }
+
+        function startBGM() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            // Happy cheerful background melody loop
+            const melody = [
+                261.63, 329.63, 392.00, 523.25, 392.00, 329.63,
+                293.66, 349.23, 440.00, 587.33, 440.00, 349.23
+            ];
+            let idx = 0;
+            if(bgmInterval) clearInterval(bgmInterval);
+            bgmInterval = setInterval(() => {
+                playTone(melody[idx], 'sine', 0.3, 0.03);
+                idx = (idx + 1) % melody.length;
+            }, 400); // 400ms per note
+        }
+    </script>
+
+    <!-- GAME LOGIC -->
+    <script>
+        // 10 Câu hỏi đúng chuẩn yêu cầu
+        const questions = [
+            { q: "Where do tourists stay during a trip?", options: ["A. complaint", "B. accommodation", "C. customer", "D. service"], ans: 1 },
+            { q: "Staying with a local family is called…", options: ["A. campsite", "B. booking", "C. homestay", "D. tour guide"], ans: 2 },
+            { q: "A place where people put up tents is a…", options: ["A. campsite", "B. recommendation", "C. package tour", "D. service"], ans: 0 },
+            { q: "A person who shows tourists around is a…", options: ["A. customer", "B. tour guide", "C. complaint", "D. booking"], ans: 1 },
+            { q: "A trip that includes transport and hotel is a…", options: ["A. package tour", "B. accommodation", "C. service", "D. campsite"], ans: 0 },
+            { q: "Reserving a room in advance is called…", options: ["A. booking", "B. complaint", "C. homestay", "D. customer"], ans: 0 },
+            { q: "Good hotel support is called good…", options: ["A. recommendation", "B. service", "C. booking", "D. campsite"], ans: 1 },
+            { q: "A person who buys something is a…", options: ["A. complaint", "B. tour guide", "C. customer", "D. accommodation"], ans: 2 },
+            { q: "When you are unhappy and tell the company, you make a…", options: ["A. service", "B. complaint", "C. booking", "D. homestay"], ans: 1 },
+            { q: "When you suggest a good place to someone, it is a…", options: ["A. recommendation", "B. campsite", "C. package tour", "D. customer"], ans: 0 }
+        ];
+
+        let state = {
+            t1Name: "Team 1",
+            t2Name: "Team 2",
+            className: "9A5",
+            qIndex: 0,
+            t1Score: 0,
+            t2Score: 0,
+            ropePos: 0, // 0 is center. - values = T1 winning, + values = T2 winning. Max +/- 3.
+            t1Answer: null,
+            t2Answer: null
+        };
+
+        const STEPS_TO_WIN = 3; // Kéo 3 bậc là chạm đích
+
+        function get(id) { return document.getElementById(id); }
+
+        function startGame() {
+            const i1 = get('t1-input').value.trim();
+            const i2 = get('t2-input').value.trim();
+            if(i1) state.t1Name = i1;
+            if(i2) state.t2Name = i2;
+            
+            const radios = document.getElementsByName('class');
+            for(let r of radios) {
+                if(r.checked) state.className = r.value;
+            }
+
+            // Update UI
+            get('name-t1').innerText = state.t1Name;
+            get('name-t2').innerText = state.t2Name;
+            get('ctrl-name-t1').innerText = state.t1Name;
+            get('ctrl-name-t2').innerText = state.t2Name;
+            get('flag-t1').innerText = state.t1Name;
+            get('flag-t2').innerText = state.t2Name;
+            get('class-display').innerText = "Class " + state.className;
+
+            // Switch screens
+            get('start-screen').classList.add('hidden');
+            get('game-screen').classList.remove('hidden');
+            get('game-screen').classList.add('flex');
+
+            startBGM();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            if(state.qIndex >= questions.length) {
+                endGame();
+                return;
+            }
+
+            const q = questions[state.qIndex];
+            get('question-text').innerText = q.q;
+            get('q-counter').innerText = state.qIndex + 1;
+            
+            // Reset state
+            state.t1Answer = null;
+            state.t2Answer = null;
+
+            // Update buttons
+            for(let i=0; i<4; i++) {
+                let b1 = get(`t1-opt-${i}`);
+                let b2 = get(`t2-opt-${i}`);
+                
+                b1.innerText = q.options[i];
+                b2.innerText = q.options[i];
+                
+                b1.disabled = false;
+                b2.disabled = false;
+                
+                b1.classList.remove('bg-gray-400'); b1.classList.add('bg-red-500');
+                b2.classList.remove('bg-gray-400'); b2.classList.add('bg-blue-500');
+            }
+
+            // Hide feedbacks
+            get('t1-feedback').classList.add('hidden');
+            get('t1-feedback').classList.remove('flex');
+            get('t2-feedback').classList.add('hidden');
+            get('t2-feedback').classList.remove('flex');
+            get('game-status').innerText = "Waiting for teams to select...";
+            get('game-status').classList.remove('text-green-500', 'text-red-500', 'animate-pulse');
+            get('game-status').classList.add('text-gray-500');
+        }
+
+        function selectAnswer(team, ansIndex) {
+            // Lock UI for the team
+            for(let i=0; i<4; i++) {
+                let btn = get(`t${team}-opt-${i}`);
+                btn.disabled = true;
+                if(i !== ansIndex) {
+                    btn.classList.replace(`bg-${team===1?'red':'blue'}-500`, 'bg-gray-400');
+                }
+            }
+
+            if(team === 1) state.t1Answer = ansIndex;
+            else state.t2Answer = ansIndex;
+
+            // Check if both answered
+            if(state.t1Answer !== null && state.t2Answer !== null) {
+                resolveQuestion();
+            } else {
+                get('game-status').innerText = `Waiting for Team ${team === 1 ? '2' : '1'}...`;
+                get('game-status').classList.add('animate-pulse');
+            }
+        }
+
+        function resolveQuestion() {
+            get('game-status').classList.remove('animate-pulse');
+            const q = questions[state.qIndex];
+            const t1Correct = state.t1Answer === q.ans;
+            const t2Correct = state.t2Answer === q.ans;
+
+            // Show feedback T1
+            const f1 = get('t1-feedback');
+            f1.classList.remove('hidden'); f1.classList.add('flex');
+            if(t1Correct) {
+                state.t1Score++;
+                get('score-t1').innerText = state.t1Score;
+                get('t1-feedback-icon').innerText = '✅';
+                get('t1-feedback-text').innerText = 'CORRECT +1 POINT';
+                get('t1-feedback-text').className = 'font-fredoka text-2xl text-green-600';
+            } else {
+                get('t1-feedback-icon').innerText = '❌';
+                get('t1-feedback-text').innerText = 'INCORRECT';
+                get('t1-feedback-text').className = 'font-fredoka text-2xl text-red-600';
+            }
+
+            // Show feedback T2
+            const f2 = get('t2-feedback');
+            f2.classList.remove('hidden'); f2.classList.add('flex');
+            if(t2Correct) {
+                state.t2Score++;
+                get('score-t2').innerText = state.t2Score;
+                get('t2-feedback-icon').innerText = '✅';
+                get('t2-feedback-text').innerText = 'CORRECT +1 POINT';
+                get('t2-feedback-text').className = 'font-fredoka text-2xl text-green-600';
+            } else {
+                get('t2-feedback-icon').innerText = '❌';
+                get('t2-feedback-text').innerText = 'INCORRECT';
+                get('t2-feedback-text').className = 'font-fredoka text-2xl text-red-600';
+            }
+
+            // Determine sounds and rope pull
+            if(t1Correct && !t2Correct) {
+                playCorrectSound();
+                state.ropePos -= 1; 
+                get('game-status').innerText = `${state.t1Name} pulls!`;
+                get('game-status').className = 'text-2xl font-bold text-red-500';
+            } else if (!t1Correct && t2Correct) {
+                playCorrectSound();
+                state.ropePos += 1;
+                get('game-status').innerText = `${state.t2Name} pulls!`;
+                get('game-status').className = 'text-2xl font-bold text-blue-500';
+            } else if (t1Correct && t2Correct) {
+                playCorrectSound();
+                get('game-status').innerText = "Both Correct! No pull.";
+                get('game-status').className = 'text-2xl font-bold text-green-500';
+            } else {
+                playWrongSound();
+                get('game-status').innerText = "Both Incorrect!";
+                get('game-status').className = 'text-2xl font-bold text-gray-500';
+            }
+
+            // Animate rope
+            // Max pos = STEPS_TO_WIN (3). We mapped 20% distance for 3 steps. So 1 step = 20/3 = 6.66%
+            const translation = state.ropePos * (20 / STEPS_TO_WIN);
+            get('tug-group').style.transform = `translateX(${translation}%)`;
+
+            // Wait then next
+            setTimeout(() => {
+                state.qIndex++;
+                if(Math.abs(state.ropePos) >= STEPS_TO_WIN || state.qIndex >= questions.length) {
+                    endGame();
+                } else {
+                    loadQuestion();
+                }
+            }, 3000);
+        }
+
+        function endGame() {
+            clearInterval(bgmInterval); // Stop BGM
+            get('game-screen').classList.add('hidden');
+            get('game-screen').classList.remove('flex');
+            const end = get('end-screen');
+            end.classList.remove('hidden');
+            end.classList.add('flex');
+
+            get('final-name-t1').innerText = state.t1Name;
+            get('final-name-t2').innerText = state.t2Name;
+            get('final-score-t1').innerText = state.t1Score;
+            get('final-score-t2').innerText = state.t2Score;
+
+            let winner = "TIE GAME!";
+            if (state.ropePos <= -STEPS_TO_WIN || (state.ropePos < 0 && state.qIndex >= questions.length)) {
+                winner = `WINNER: ${state.t1Name} 🎉`;
+                get('winner-text').className = 'text-5xl text-red-500 mb-8 font-bold font-fredoka';
+            } else if (state.ropePos >= STEPS_TO_WIN || (state.ropePos > 0 && state.qIndex >= questions.length)) {
+                winner = `WINNER: ${state.t2Name} 🎉`;
+                get('winner-text').className = 'text-5xl text-blue-500 mb-8 font-bold font-fredoka';
+            } else if (state.ropePos === 0) {
+                if(state.t1Score > state.t2Score) {
+                    winner = `WINNER: ${state.t1Name} 🎉`;
+                    get('winner-text').className = 'text-5xl text-red-500 mb-8 font-bold font-fredoka';
+                } else if (state.t2Score > state.t1Score) {
+                    winner = `WINNER: ${state.t2Name} 🎉`;
+                    get('winner-text').className = 'text-5xl text-blue-500 mb-8 font-bold font-fredoka';
+                } else {
+                    get('winner-text').className = 'text-5xl text-yellow-500 mb-8 font-bold font-fredoka';
+                }
+            }
+
+            get('winner-text').innerText = winner;
+
+            playWinSound();
+            startConfetti();
+        }
+
+        // --- CONFETTI SYSTEM ---
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let particles = [];
+
+        function startConfetti() {
+            const colors = ['#fce18a', '#ff726d', '#b48def', '#f4306d', '#00e5ff'];
+            for(let i=0; i<150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 2,
+                    dx: Math.random() * 2 - 1,
+                    dy: Math.random() * 3 + 2,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    tilt: Math.random() * 10,
+                    tiltAngle: 0,
+                    tiltAngleInc: (Math.random() * 0.07) + 0.05
+                });
+            }
+            requestAnimationFrame(drawConfetti);
+        }
+
+        function drawConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.tiltAngle += p.tiltAngleInc;
+                p.y += p.dy;
+                p.x += Math.sin(p.tiltAngle) * 2;
+
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r);
+                ctx.stroke();
+
+                // Reset particle to top if it goes off screen
+                if(p.y > canvas.height) {
+                    p.y = -10;
+                    p.x = Math.random() * canvas.width;
+                }
+            });
+            requestAnimationFrame(drawConfetti);
+        }
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
